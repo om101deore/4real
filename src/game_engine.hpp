@@ -3,6 +3,10 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#include <memory>
+#include <vector>
+
+#include "game_object.hpp"
 
 /* GameEngine
  *
@@ -21,6 +25,9 @@ public:
     ~GameEngine();
     void game_loop();
 
+public:
+    std::vector<std::unique_ptr<GameObject>> objects;
+
 private:
     GLFWwindow* _game_window;
     const unsigned int _width = 800;
@@ -31,7 +38,5 @@ private:
     }
 
     void processInput(GLFWwindow* window);
-
+    void draw_objects() const;
 };
-
-

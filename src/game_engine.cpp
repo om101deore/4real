@@ -28,6 +28,7 @@ GameEngine::GameEngine() {
 }
 
 GameEngine::~GameEngine() {
+    objects.clear();
     glfwTerminate();
 }
 
@@ -36,7 +37,11 @@ void GameEngine::game_loop() {
         processInput(_game_window);
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+
         glClear(GL_COLOR_BUFFER_BIT);
+
+        draw_objects();
+
 
         glfwSwapBuffers(_game_window);
         glfwPollEvents();
@@ -45,4 +50,10 @@ void GameEngine::game_loop() {
 
 void GameEngine::processInput(GLFWwindow* window) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) glfwSetWindowShouldClose(window, true);
+}
+
+void GameEngine::draw_objects() const {
+    for (auto& obj : objects) {
+        obj->draw();
+    }
 }

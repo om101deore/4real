@@ -1,0 +1,9 @@
+#+TITLE:     Learn Opengl
+#+AUTHOR:    Author
+#+DATE:      2026-12-02
+
+* TODO
+- [ ] Create Shader classes
+    - Vertex and Fragment
+
+- [ ] Create Triangle class inheriting GameObject
