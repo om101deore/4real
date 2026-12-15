@@ -3,7 +3,7 @@
 #+DATE:      2026-12-02
 
 * TODO
-- [ ] Create Shader classes
+- [x] Create Shader classes
     - Vertex and Fragment
 
-- [ ] Create Triangle class inheriting GameObject
+- [x] Create Triangle class inheriting GameObject

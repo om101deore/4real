@@ -1,32 +1,43 @@
-
 #include "triangle.hpp"
-#include "shader.hpp"
 
-Triangle::Triangle() {
-    glGenBuffers(1, &_vbo);
-    glGenVertexArrays(1, &_vao);
-    glBindVertexArray(_vao);
-    glBindBuffer(GL_ARRAY_BUFFER, _vbo);
+#include <GLFW/glfw3.h>
 
-    // copies the vertices array data into buffers memory
-    glBufferData(GL_ARRAY_BUFFER, sizeof(_vertices), _vertices, GL_STATIC_DRAW);
+#include <glm/ext/vector_float2.hpp>
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-}
+namespace {
+const std::vector<float> kTriangleVertices = {
+    -0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f, 0.0f, 0.5f, 0.0f,
+};
 
-Triangle::~Triangle() {
-    glDeleteBuffers(1, &_vbo);
-    glDeleteVertexArrays(1, &_vao);
-}
+constexpr float kMoveStep = 0.05f;
+}  // namespace
+
+Triangle::Triangle(std::shared_ptr<Shader> shader, float x, float y)
+    : _mesh(kTriangleVertices), _shader(std::move(shader)), _x(x), _y(y) {}
 
 void Triangle::draw() const {
-    glBindVertexArray(_vao);
-    _shader_program.useShader();
-
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    _shader->useShader();
+    _shader->setVec2("uOffset", glm::vec2(_x, _y));  // see note: add this to Shader
+    _mesh.draw();
 }
 
-void Triangle::handle_input(int key) {}
-void Triangle::update(double dt) {}
-void Triangle::on_collide() {}
+void Triangle::handle_input(int key) {
+    switch (key) {
+        case GLFW_KEY_LEFT:
+            _x -= kMoveStep;
+            break;
+        case GLFW_KEY_RIGHT:
+            _x += kMoveStep;
+            break;
+        case GLFW_KEY_UP:
+            _y += kMoveStep;
+            break;
+        case GLFW_KEY_DOWN:
+            _y -= kMoveStep;
+            break;
+        default:
+            break;
+    }
+}
+void Triangle::update(double /*dt*/) {}
+void Triangle::on_collide(GameObject& /*other*/) {}

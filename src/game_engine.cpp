@@ -42,7 +42,6 @@ void GameEngine::game_loop() {
 
         draw_objects();
 
-
         glfwSwapBuffers(_game_window);
         glfwPollEvents();
     }
@@ -50,6 +49,14 @@ void GameEngine::game_loop() {
 
 void GameEngine::processInput(GLFWwindow* window) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) glfwSetWindowShouldClose(window, true);
+
+    constexpr int keys[] = {GLFW_KEY_LEFT, GLFW_KEY_RIGHT, GLFW_KEY_UP, GLFW_KEY_DOWN};
+
+    for (int key : keys) {
+        if (glfwGetKey(window, key) == GLFW_PRESS) {
+            for (auto& obj : objects) obj->handle_input(key);
+        }
+    }
 }
 
 void GameEngine::draw_objects() const {
