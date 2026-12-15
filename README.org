@@ -1,9 +1,7 @@
-#+TITLE:     Learn Opengl
-#+AUTHOR:    Author
+#+TITLE:     4Real - Toy Game Engine Project
+#+AUTHOR:    Om Deore
 #+DATE:      2026-12-02
 
-* TODO
-- [x] Create Shader classes
-    - Vertex and Fragment
 
-- [x] Create Triangle class inheriting GameObject
+* TODO
+- [ ] Texture Chapter

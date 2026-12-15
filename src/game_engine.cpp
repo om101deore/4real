@@ -4,6 +4,17 @@
 
 #include <stdexcept>
 
+void GameEngine::framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    glViewport(0, 0, width, height);
+}
+
+void GameEngine::key_callback(GLFWwindow* window, int key, int /*scancode*/, int action,
+                              int /*mods*/) {
+
+    auto* engine = static_cast<GameEngine*>(glfwGetWindowUserPointer(window));
+    if (engine) engine->_input.on_key(key, action);
+}
+
 GameEngine::GameEngine() {
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -18,7 +29,16 @@ GameEngine::GameEngine() {
     }
 
     glfwMakeContextCurrent(_game_window);
-    glfwSetFramebufferSizeCallback(_game_window, GameEngine::framebuffer_size_callback);
+
+
+
+    // resize window
+    glfwSetFramebufferSizeCallback(_game_window, framebuffer_size_callback);
+
+    // 
+    glfwSetWindowUserPointer(_game_window, this);
+    glfwSetKeyCallback(_game_window, key_callback);
+
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         glfwDestroyWindow(_game_window);
@@ -29,11 +49,22 @@ GameEngine::GameEngine() {
 
 GameEngine::~GameEngine() {
     objects.clear();
+    glfwDestroyWindow(_game_window);
     glfwTerminate();
 }
 
 void GameEngine::game_loop() {
+    double last_time = glfwGetTime();
+
     while (!glfwWindowShouldClose(_game_window)) {
+        const double now = glfwGetTime();
+        const double dt = now - last_time;
+        last_time = now;
+
+        _input.begin_frame();
+        glfwPollEvents();
+
+        update_objects(dt);
         processInput(_game_window);
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
@@ -43,24 +74,21 @@ void GameEngine::game_loop() {
         draw_objects();
 
         glfwSwapBuffers(_game_window);
-        glfwPollEvents();
     }
 }
 
-void GameEngine::processInput(GLFWwindow* window) {
+void GameEngine::processInput(GLFWwindow * window) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) glfwSetWindowShouldClose(window, true);
-
-    constexpr int keys[] = {GLFW_KEY_LEFT, GLFW_KEY_RIGHT, GLFW_KEY_UP, GLFW_KEY_DOWN};
-
-    for (int key : keys) {
-        if (glfwGetKey(window, key) == GLFW_PRESS) {
-            for (auto& obj : objects) obj->handle_input(key);
-        }
-    }
 }
+
+
 
 void GameEngine::draw_objects() const {
     for (auto& obj : objects) {
         obj->draw();
     }
 }
+
+void GameEngine::update_objects(const double dt) {
+    for (auto& obj : objects) obj->update(dt, _input);
+};

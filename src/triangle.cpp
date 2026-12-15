@@ -1,7 +1,5 @@
 #include "triangle.hpp"
 
-#include <GLFW/glfw3.h>
-
 #include <glm/ext/vector_float2.hpp>
 
 namespace {
@@ -39,5 +37,19 @@ void Triangle::handle_input(int key) {
             break;
     }
 }
-void Triangle::update(double /*dt*/) {}
+void Triangle::update(const double dt, const Input& in) {
+    float speed = 1.0f;
+    if (in.is_down(GLFW_KEY_LEFT)) {
+        _x -= speed * dt;
+    }
+    if (in.is_down(GLFW_KEY_RIGHT)) {
+        _x += speed * dt;
+    }
+    if (in.is_down(GLFW_KEY_UP)) {
+        _y += speed * dt;
+    }
+    if (in.is_down(GLFW_KEY_DOWN)) {
+        _y -= speed * dt;
+    }
+}
 void Triangle::on_collide(GameObject& /*other*/) {}
