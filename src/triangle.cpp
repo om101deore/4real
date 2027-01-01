@@ -1,42 +1,33 @@
 #include "triangle.hpp"
 
 #include <glm/ext/vector_float2.hpp>
-
+#include <glm/ext/vector_float3.hpp>
 namespace {
-const std::vector<float> kTriangleVertices = {
-    -0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f, 0.0f, 0.5f, 0.0f,
+ 
+// Counter-clockwise, with UVs matching each corner of the texture.
+const std::vector<Vertex> kVertices = {
+    //  position              color              uv
+    {{-0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},  // bottom left
+    {{ 0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},  // bottom right
+    {{ 0.0f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.5f, 1.0f}},  // top
 };
+ 
+constexpr float kSpeed = 1.0f;  // NDC units per second
+ 
+}  
 
-constexpr float kMoveStep = 0.05f;
-}  // namespace
-
-Triangle::Triangle(std::shared_ptr<Shader> shader, float x, float y)
-    : _mesh(kTriangleVertices), _shader(std::move(shader)), _x(x), _y(y) {}
+Triangle::Triangle(std::shared_ptr<Shader> shader, std::shared_ptr<Texture> texture, float x,
+                   float y)
+    : _mesh(kVertices), _shader(std::move(shader)), _texture(std::move(texture)), _x(x), _y(y) {}
 
 void Triangle::draw() const {
     _shader->useShader();
     _shader->setVec2("uOffset", glm::vec2(_x, _y));  // see note: add this to Shader
+    _shader->setInt("uTexture", 0);  // see note: add this to Shader
+    _texture->bind(0);
     _mesh.draw();
 }
 
-void Triangle::handle_input(int key) {
-    switch (key) {
-        case GLFW_KEY_LEFT:
-            _x -= kMoveStep;
-            break;
-        case GLFW_KEY_RIGHT:
-            _x += kMoveStep;
-            break;
-        case GLFW_KEY_UP:
-            _y += kMoveStep;
-            break;
-        case GLFW_KEY_DOWN:
-            _y -= kMoveStep;
-            break;
-        default:
-            break;
-    }
-}
 void Triangle::update(const double dt, const Input& in) {
     float speed = 1.0f;
     if (in.is_down(GLFW_KEY_LEFT)) {

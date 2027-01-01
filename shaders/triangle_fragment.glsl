@@ -1,8 +1,10 @@
 #version 330 core
 out vec4 FragColor;
-in vec3 outVec;
+in vec2 TexCoord;
+
+uniform sampler2D uTexture;
 
 void main()
 {
-    FragColor = abs(vec4(outVec, 1.0f));
+    FragColor = texture(uTexture, TexCoord);
 } 
